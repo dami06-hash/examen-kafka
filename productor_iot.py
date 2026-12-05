@@ -1,0 +1,23 @@
+import json
+import random
+import time
+from kafka import KafkaProducer
+
+# Convierte cada diccionario a JSON en bytes
+producer = KafkaProducer(
+    bootstrap_servers=["localhost:9092"],
+    value_serializer=lambda v: json.dumps(v).encode("utf-8"))
+
+try:
+    while True:
+        mensaje = {
+            "sensor_id": f"S-0{random.randint(1, 4)}",
+            "temperatura": round(random.uniform(15, 38), 1)
+        }
+        producer.send("telemetria-iot", value=mensaje)
+        print("Enviado:", mensaje)
+        time.sleep(2)
+except KeyboardInterrupt:
+    print("Productor detenido")
+finally:
+    producer.close()
